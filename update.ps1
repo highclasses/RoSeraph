@@ -1,5 +1,6 @@
-# RoSeraph updater. Downloads the newest RoSeraph from GitHub into %LOCALAPPDATA%\RoSeraph\extension
-# when there's a newer version. RoSeraph notices the new files within a minute and reloads itself.
+# RoSeraph updater. Downloads the newest RoSeraph from GitHub into the RoSeraph folder Brave loads
+# (the folder named in %LOCALAPPDATA%\RoSeraph\folder.txt, else %LOCALAPPDATA%\RoSeraph\extension) when there's a
+# newer version. RoSeraph notices the new files within a minute and reloads itself.
 # install.ps1 sets this up to run every hour; you can also run it by hand.
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -8,6 +9,11 @@ $Repo = "highclasses/RoSeraph"
 $Branch = "main"
 $Root = Join-Path $env:LOCALAPPDATA "RoSeraph"
 $Ext = Join-Path $Root "extension"
+$FolderFile = Join-Path $Root "folder.txt"
+if (Test-Path $FolderFile) {
+    $named = (Get-Content $FolderFile -Raw).Trim()
+    if ($named) { $Ext = $named }
+}
 $Log = Join-Path $Root "update.log"
 $tmp = $null
 
@@ -32,6 +38,16 @@ try {
         return
     }
 
+    # Safety: the copy below makes the folder match RoSeraph exactly (it deletes anything else in it), so only
+    # ever touch an empty folder or one that already holds RoSeraph, and never a git working copy.
+    if (Test-Path $Ext) {
+        if (Test-Path (Join-Path $Ext ".git")) { throw "$Ext is a git working copy; not touching it" }
+        $hasFiles = [bool](Get-ChildItem $Ext -Force | Select-Object -First 1)
+        $isRoSeraph = $false
+        if (Test-Path $localManifest) { try { $isRoSeraph = (Get-Content $localManifest -Raw | ConvertFrom-Json).name -eq "RoSeraph" } catch {} }
+        if ($hasFiles -and -not $isRoSeraph) { throw "$Ext doesn't look like a RoSeraph folder; not touching it" }
+    }
+
     $tmp = Join-Path $env:TEMP ("roseraph-" + [guid]::NewGuid())
     New-Item -ItemType Directory $tmp | Out-Null
     $zip = Join-Path $tmp "roseraph.zip"
@@ -46,8 +62,11 @@ try {
     robocopy $src.FullName $Ext /MIR /XF manifest.json /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "copying the files failed (robocopy $LASTEXITCODE)" }
     Copy-Item (Join-Path $src.FullName "manifest.json") $localManifest -Force
+    # Keep this updater current too (it lives outside the extension folder).
+    $newUpdater = Join-Path $src.FullName "update.ps1"
+    if ((Test-Path $newUpdater) -and $PSCommandPath -and ($PSCommandPath -ne $newUpdater)) { Copy-Item $newUpdater $PSCommandPath -Force }
 
-    if ($local) { Write-Log "Updated $local -> $remote" } else { Write-Log "Installed $remote" }
+    if ($local) { Write-Log "Updated $local -> $remote in $Ext" } else { Write-Log "Installed $remote in $Ext" }
 }
 catch {
     Write-Log "Update failed: $($_.Exception.Message)"

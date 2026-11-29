@@ -10,7 +10,9 @@ Open **PowerShell** (Start menu → type `powershell` → Enter), paste this and
 irm https://raw.githubusercontent.com/highclasses/RoSeraph/main/install.ps1 | iex
 ```
 
-It downloads RoSeraph to `%LOCALAPPDATA%\RoSeraph\extension` and adds a Windows task that checks GitHub for a new version every hour. Then, once, in Brave:
+**Already have RoSeraph loaded in Brave from a folder?** The installer finds that folder and updates it in place, so your settings, pins and starred players stay. Then just press the reload arrow on RoSeraph in `brave://extensions` once, and you're done (skip the steps below).
+
+Otherwise it downloads RoSeraph to `%LOCALAPPDATA%\RoSeraph\extension` and adds a Windows task that checks GitHub for a new version every hour. Then, once, in Brave:
 
 1. Open `brave://extensions`
 2. Turn on **Developer mode** (top right)
