@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RoSeraph</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <span class="dove" aria-hidden="true"></span>
+    <div class="brand">
+      <h1>RoSeraph</h1>
+      <span>Roblox utilities</span>
+    </div>
+    <a class="icon-link" href="https://www.roblox.com/home" target="_blank" title="Open Roblox">↗</a>
+  </header>
+
+  <section>
+    <div class="seg" id="kind">
+      <button data-kind="user" class="on">Player</button>
+      <button data-kind="game">Game</button>
+      <button data-kind="item">Item</button>
+      <button data-kind="group">Community</button>
+    </div>
+    <form id="search" class="row">
+      <input id="q" placeholder="Username or ID" autocomplete="off" spellcheck="false" required>
+      <button type="submit">Go</button>
+    </form>
+    <p id="msg" class="msg" role="status"></p>
+  </section>
+
+  <section>
+    <div class="spread">
+      <h2>Starred players</h2>
+      <button id="refresh" class="mini" title="Check now">↻</button>
+    </div>
+    <div id="starred" class="list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section>
+    <h2>Pinned games</h2>
+    <div id="pins" class="list"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section>
+    <h2>Quick settings</h2>
+    <div id="settings"></div>
+  </section>
+
+  <footer>All settings: on roblox.com press <kbd>Alt</kbd>+<kbd>A</kbd> → Settings</footer>
+
+  <script src="../shared/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
