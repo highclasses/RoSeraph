@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RoSeraph",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "All-in-one Roblox helper: server browser, quick join, game, profile and item insights, friend alerts and more.",
   "icons": {
     "16": "icons/icon16.png",
@@ -34,7 +34,7 @@
       "matches": ["https://www.roblox.com/*", "https://web.roblox.com/*"],
       "js": [
         "shared/settings.js",
-        "content/core.js",
+        "content/core.js", "content/regions.js",
         "content/ui.js",
         "content/features-game.js", "content/features-live.js",
         "content/features-user.js",

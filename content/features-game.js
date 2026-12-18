@@ -200,6 +200,31 @@
 
   const pingClass = (ms) => (ms == null ? "" : ms < 100 ? "good" : ms < 200 ? "warn" : "bad");
 
+  // Where a server is: Roblox's join service returns its address (signed in only; nothing launches),
+  // which RS.SERVER_REGIONS turns into a city. One request at a time, cached per server.
+  const regionCache = new Map();
+  let regionQueue = Promise.resolve();
+  RS.serverRegion = (placeId, gameId) => {
+    if (!regionCache.has(gameId)) {
+      const job = regionQueue.then(async () => {
+        const d = await RS.postJson("https://gamejoin.roblox.com/v1/join-game-instance", { placeId: Number(placeId), gameId, gameJoinAttemptId: crypto.randomUUID(), isTeleport: false });
+        const ip = d?.joinScript?.UdmuxEndpoints?.[0]?.Address || d?.joinScript?.MachineAddress || "";
+        const m = /^128\.116\.(\d+)\./.exec(ip);
+        return m ? RS.SERVER_REGIONS[m[1]] || null : null;
+      }).catch(() => null);
+      regionQueue = job.then(() => RS.sleep(150));
+      regionCache.set(gameId, job);
+    }
+    return regionCache.get(gameId);
+  };
+
+  // "📍 Frankfurt, DE · 87 ms" under each server.
+  const serverWhere = (placeId, s) => {
+    const region = el("span", { text: RS.myId() ? "Finding region…" : "Sign in to see region" });
+    if (RS.myId()) RS.serverRegion(placeId, s.id).then((r) => { region.textContent = r || "Region unknown"; });
+    return el("div", { class: "srv-where" }, "📍 ", region, " · ", el("span", { class: `ping ${pingClass(s.ping)}`, text: `${s.ping ?? "?"} ms ping` }));
+  };
+
   // Full server browser. cols = lay rows out in columns (used on the wide Servers tab).
   RS.serverBrowser = (placeId, { cols = false } = {}) => async (body, ctx) => {
     const st = RS.serverStore(placeId);
@@ -258,7 +283,8 @@
             el(
               "div",
               { class: "main" },
-              el("div", { class: "srv-top" }, el("b", { text: `${s.playing}/${s.maxPlayers}` }), el("span", { class: `ping ${pingClass(s.ping)}`, text: `${s.ping ?? "?"} ms` }), el("span", { class: "muted", text: `${Math.round(s.fps ?? 0)} fps` })),
+              el("div", { class: "srv-top" }, el("b", { text: `${s.playing}/${s.maxPlayers}` }), el("span", { class: "muted", text: `${Math.round(s.fps ?? 0)} fps` })),
+              serverWhere(placeId, s),
               el("div", { class: "meter thin" }, el("i", { style: `width:${pct}%` })),
               RS.settings.serverFaces && faces.querySelector("img") ? faces : null
             ),

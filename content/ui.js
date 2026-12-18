@@ -183,6 +183,7 @@
   .srv:hover { border-color: var(--line2); }
   .srv-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .srv-top b { font-size: 13.5px; }
+  .srv-where { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ping { font-size: 11.5px; font-weight: 700; }
   .ping.good { color: var(--good); } .ping.warn { color: var(--warn); } .ping.bad { color: var(--bad); }
   .faces { display: flex; align-items: center; margin-top: 6px; min-height: 22px; }
